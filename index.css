@@ -1,0 +1,487 @@
+/* ============================================================
+   SPIDER-MAN — Cinematic Frame-Sequence Experience
+   ============================================================ */
+
+:root {
+  --black: #000000;
+  --red: #cc0000;
+  --red-glow: rgba(204, 0, 0, 0.55);
+  --white: #ffffff;
+  --text: #f0f0f0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--black);
+  color: var(--text);
+  font-family: 'Outfit', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  position: relative;
+}
+
+/* ====================== CANVAS (fixed) ====================== */
+.scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  display: block;
+  background: var(--black);
+  will-change: transform;
+  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1.08);
+}
+
+/* ====================== SCROLL CONTAINER (NOT fixed) ====================== */
+.scroll-container {
+  position: relative;
+  width: 100%;
+  height: 2100vh; /* 700vh per video section */
+  z-index: 0;
+}
+
+/* ====================== LOADING SCREEN ====================== */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 1s ease;
+}
+
+.loader.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader__inner {
+  text-align: center;
+  width: min(80vw, 520px);
+  padding: 0 20px;
+}
+
+.loader__logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3rem, 12vw, 7rem);
+  letter-spacing: 0.08em;
+  color: var(--red);
+  text-shadow: 0 0 28px var(--red-glow);
+  line-height: 1;
+}
+
+.loader__tagline {
+  font-size: clamp(0.8rem, 2.5vw, 1.1rem);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-top: 14px;
+  opacity: 0.75;
+}
+
+.loader__bar {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 34px 0 16px;
+  overflow: hidden;
+}
+
+.loader__bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red-glow);
+  transition: width 0.2s linear;
+}
+
+.loader__counter {
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text);
+  opacity: 0.6;
+}
+
+/* ====================== TEXT OVERLAYS ====================== */
+.overlay {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  max-width: min(90vw, 900px);
+}
+
+.overlay.is-visible {
+  opacity: 1;
+}
+
+/* Subtle web-pattern overlay behind text */
+.overlay::before {
+  content: '';
+  position: absolute;
+  inset: -40px -60px;
+  z-index: -1;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  opacity: 0.4;
+}
+
+.overlay__eyebrow {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.75rem, 1.6vw, 1rem);
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--red);
+  text-shadow: 0 0 14px var(--red-glow);
+  margin-bottom: 10px;
+}
+
+.overlay__eyebrow--after {
+  margin-bottom: 0;
+  margin-top: 12px;
+}
+
+.overlay__title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.6rem, 8vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.9), 0 0 30px rgba(204, 0, 0, 0.25);
+}
+
+.overlay__title--xl {
+  font-size: clamp(4rem, 16vw, 12rem);
+  color: var(--white);
+  text-shadow: 0 0 40px var(--red-glow), 0 0 80px rgba(204, 0, 0, 0.4);
+}
+
+/* Word-by-word staggered slide-up */
+.overlay__title .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.overlay__title .word > span {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.overlay.is-visible .overlay__title .word > span {
+  transform: translateY(0);
+}
+
+/* Stagger via custom property set in JS */
+.overlay__title .word > span {
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* ---- Overlay positions ---- */
+.overlay--bottom-left {
+  left: clamp(20px, 6vw, 90px);
+  bottom: clamp(60px, 12vh, 130px);
+  text-align: left;
+}
+
+.overlay--bottom-center {
+  left: 50%;
+  bottom: clamp(60px, 12vh, 130px);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.overlay--bottom-right {
+  right: clamp(20px, 6vw, 90px);
+  bottom: clamp(60px, 12vh, 130px);
+  text-align: right;
+}
+
+.overlay--center {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.overlay--top-center {
+  left: 50%;
+  top: clamp(60px, 12vh, 120px);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+/* ====================== SCROLL INDICATOR ====================== */
+.scroll-indicator {
+  position: fixed;
+  right: clamp(18px, 3vw, 40px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 60vh;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.scroll-indicator__track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.scroll-indicator__marker {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.scroll-indicator__dot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 14px var(--red-glow), 0 0 26px var(--red-glow);
+  will-change: top;
+}
+
+.scroll-indicator__label {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text);
+  opacity: 0.7;
+  writing-mode: vertical-rl;
+}
+
+.scroll-indicator__label--mid {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ====================== FOOTER ====================== */
+.footer {
+  position: relative;
+  z-index: 10;
+  background: var(--black);
+  text-align: center;
+  padding: 40px 20px;
+  /* Sits below the scroll container at the very end of the page */
+  margin-top: -1px;
+}
+
+.footer__text {
+  font-size: clamp(0.75rem, 2vw, 0.95rem);
+  letter-spacing: 0.15em;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+.footer__accent {
+  color: var(--red);
+}
+
+/* ============================================================
+   FX LAYER — z-index 5-9, pointer-events none
+   (above canvas=1, below overlays=10) — never touches frames
+   ============================================================ */
+
+/* ---- 1. WEB SHOOTER BURST (created in JS) ---- */
+.fx-web {
+  position: fixed;
+  z-index: 7;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 240px;
+  height: 240px;
+  animation: fxWebBurst 0.5s ease-out forwards;
+}
+
+.fx-web svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fx-web line,
+.fx-web circle {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  fill: none;
+  filter: drop-shadow(0 0 4px rgba(204, 0, 0, 0.8));
+}
+
+@keyframes fxWebBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ---- 2. FLOATING SPIDER LOGO ---- */
+.fx-spider {
+  position: fixed;
+  top: clamp(16px, 3vw, 30px);
+  left: clamp(16px, 3vw, 30px);
+  width: clamp(34px, 5vw, 52px);
+  height: clamp(34px, 5vw, 52px);
+  z-index: 8;
+  pointer-events: auto; /* enable hover; tiny corner target — scroll unaffected */
+  cursor: pointer;
+  animation: fxFloat 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(204, 0, 0, 0.4));
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+
+.fx-spider:hover {
+  filter: drop-shadow(0 0 16px rgba(204, 0, 0, 0.95))
+    drop-shadow(0 0 28px rgba(204, 0, 0, 0.7));
+  animation: fxFloat 3.4s ease-in-out infinite, fxPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes fxFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes fxPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ---- 3. RED SCAN LINE ---- */
+.fx-scanline {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 1px;
+  background: #cc0000;
+  opacity: 0.1;
+  z-index: 6;
+  pointer-events: none;
+  box-shadow: 0 0 10px rgba(204, 0, 0, 0.6);
+  animation: fxScan 8s linear infinite;
+}
+
+@keyframes fxScan {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+/* ---- 4. CURSOR TRAIL DOT (created in JS) ---- */
+.fx-trail {
+  position: fixed;
+  z-index: 7;
+  pointer-events: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cc0000;
+  box-shadow: 0 0 8px rgba(204, 0, 0, 0.8);
+  transform: translate(-50%, -50%);
+  animation: fxTrailFade 0.6s ease-out forwards;
+}
+
+@keyframes fxTrailFade {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+}
+
+/* ---- 5. SECTION TRANSITION FLASH ---- */
+.fx-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 160px 40px rgba(204, 0, 0, 0.85);
+}
+
+.fx-flash.is-flashing {
+  animation: fxFlash 0.3s ease-out;
+}
+
+@keyframes fxFlash {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ====================== MOBILE ====================== */
+@media (max-width: 768px) {
+  .scroll-indicator {
+    display: none;
+  }
+}

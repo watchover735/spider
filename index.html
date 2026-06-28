@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Spider-Man — A Cinematic Experience</title>
+  <meta name="description" content="A scroll-driven cinematic Spider-Man frame-sequence experience." />
+
+  <!-- Google Fonts: Bebas Neue (headings) + Outfit (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./index.css" />
+</head>
+<body>
+  <!-- ====================== LOADING SCREEN ====================== -->
+  <div id="loader" class="loader">
+    <div class="loader__inner">
+      <h1 class="loader__logo">SPIDER-MAN</h1>
+      <p class="loader__tagline">A Cinematic Experience</p>
+      <div class="loader__bar">
+        <div id="loaderBarFill" class="loader__bar-fill"></div>
+      </div>
+      <p id="loaderCounter" class="loader__counter">Loading... 0 of 0</p>
+    </div>
+  </div>
+
+  <!-- ====================== CANVAS (fixed) ====================== -->
+  <canvas id="scene" class="scene"></canvas>
+
+  <!-- ====================== FX LAYER (z 5-9, pointer-events none) ====================== -->
+
+  <!-- Red scan line (radar sweep) -->
+  <div class="fx-scanline" aria-hidden="true"></div>
+
+  <!-- Section transition flash vignette -->
+  <div id="fxFlash" class="fx-flash" aria-hidden="true"></div>
+
+  <!-- Floating spider logo (top-left) -->
+  <div class="fx-spider" aria-hidden="true">
+    <svg viewBox="0 0 100 100" width="100%" height="100%">
+      <g fill="#cc0000">
+        <!-- body -->
+        <ellipse cx="50" cy="50" rx="9" ry="13" />
+        <circle cx="50" cy="36" r="6" />
+        <!-- legs (left) -->
+        <path d="M42 44 C28 36 20 24 12 18" stroke="#cc0000" stroke-width="3" fill="none" stroke-linecap="round" />
+        <path d="M42 50 C26 48 16 44 8 40" stroke="#cc0000" stroke-width="3" fill="none" stroke-linecap="round" />
+        <path d="M42 56 C26 58 16 64 9 70" stroke="#cc0000" stroke-width="3" fill="none" stroke-linecap="round" />
+        <path d="M43 62 C30 70 24 80 18 88" stroke="#cc0000" stroke-width="3" fill="none" stroke-linecap="round" />
+        <!-- legs (right) -->
+        <path d="M58 44 C72 36 80 24 88 18" stroke="#cc0000" stroke-width="3" fill="none" stroke-linecap="round" />
+        <path d="M58 50 C74 48 84 44 92 40" stroke="#cc0000" stroke-width="3" fill="none" stroke-linecap="round" />
+        <path d="M58 56 C74 58 84 64 91 70" stroke="#cc0000" stroke-width="3" fill="none" stroke-linecap="round" />
+        <path d="M57 62 C70 70 76 80 82 88" stroke="#cc0000" stroke-width="3" fill="none" stroke-linecap="round" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- ====================== SCROLL CONTAINER (NOT fixed) ====================== -->
+  <div id="scroll-container" class="scroll-container"></div>
+
+  <!-- ====================== TEXT OVERLAYS (direct children of body) ====================== -->
+
+  <!-- Section 1 -->
+  <div class="overlay overlay--bottom-left" data-from="3" data-to="15">
+    <p class="overlay__eyebrow">The Hero</p>
+    <h2 class="overlay__title" data-split>With Great Power</h2>
+  </div>
+
+  <div class="overlay overlay--bottom-center" data-from="18" data-to="30">
+    <h2 class="overlay__title" data-split>Comes Great Responsibility</h2>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="overlay overlay--center" data-from="36" data-to="48">
+    <p class="overlay__eyebrow">The Mission</p>
+    <h2 class="overlay__title" data-split>Protecting New York</h2>
+  </div>
+
+  <div class="overlay overlay--bottom-right" data-from="52" data-to="63">
+    <h2 class="overlay__title" data-split>One Web at a Time</h2>
+  </div>
+
+  <!-- Section 3 -->
+  <div class="overlay overlay--top-center" data-from="70" data-to="80">
+    <p class="overlay__eyebrow">The Legend</p>
+    <h2 class="overlay__title" data-split>Your Friendly Neighborhood</h2>
+  </div>
+
+  <div class="overlay overlay--center" data-from="83" data-to="93">
+    <h2 class="overlay__title overlay__title--xl" data-split>Spider-Man</h2>
+  </div>
+
+  <div class="overlay overlay--bottom-center" data-from="95" data-to="100">
+    <h2 class="overlay__title" data-split>Never Gives Up</h2>
+    <p class="overlay__eyebrow overlay__eyebrow--after">Always watching. Always ready.</p>
+  </div>
+
+  <!-- ====================== SCROLL INDICATOR ====================== -->
+  <div id="scrollIndicator" class="scroll-indicator">
+    <span class="scroll-indicator__label scroll-indicator__label--top">Power</span>
+    <div class="scroll-indicator__track">
+      <span class="scroll-indicator__marker" style="top: 33.3%"></span>
+      <span class="scroll-indicator__marker" style="top: 66.6%"></span>
+      <span id="scrollDot" class="scroll-indicator__dot"></span>
+    </div>
+    <span class="scroll-indicator__label scroll-indicator__label--mid">Mission</span>
+    <span class="scroll-indicator__label scroll-indicator__label--bot">Legend</span>
+  </div>
+
+  <!-- ====================== FOOTER ====================== -->
+  <footer id="footer" class="footer">
+    <p class="footer__text">
+      &copy; 2026 Spider-Man Cinematic Experience. <span class="footer__accent">Fan concept only.</span>
+    </p>
+  </footer>
+
+  <script src="./index.js"></script>
+</body>
+</html>
